@@ -50,7 +50,3 @@ A configuração (`central-config.php`) e as fotos (`central-uploads/`) ficam **
 
 ## Atualizar depois
 Mudou algo no `app/index.html` (ou no PHP)? Envie para o `main` → a automação monta o `deploy` → na Hostinger clique em **Implantar** (ou deixe automático).
-
-## Instagram (posts agendados)
-1. Na Central: **Posts → aba Instagram** → siga os passos e cole o token.
-2. Para publicar mesmo com a Central fechada: hPanel → **Avançado → Cron Jobs** → tipo **PHP**, a cada **5 minutos**, com o comando que aparece na aba Instagram (termina em `/cron.php`).
