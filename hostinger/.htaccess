@@ -8,12 +8,12 @@ RewriteCond %{HTTPS} off
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-RewriteRule ^_blob/([a-z0-9]{24}\.(jpg|png|webp|gif|pdf))$ api.php?a=file&id=$1 [L,QSA]
+RewriteRule ^_blob/([a-z0-9]{24}\.(jpg|png|webp|gif|pdf|mp4|mov))$ api.php?a=file&id=$1 [L,QSA]
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
-RewriteRule ^(config\.php|lib\.php|schema\.sql|app\.html|.*\.usado|.*\.md|.*\.bak|.*\.log|.*\.zip)$ - [F,L]
+RewriteRule ^(config\.php|lib\.php|instagram\.php|cron\.php|schema\.sql|app\.html|.*\.usado|.*\.md|.*\.bak|.*\.log|.*\.zip)$ - [F,L]
 RewriteRule ^uploads/ - [F,L]
 </IfModule>
-<FilesMatch "^(config\.php|lib\.php|schema\.sql|app\.html|.*\.usado|.*\.md|.*\.bak|.*\.log|.*\.zip)$">
+<FilesMatch "^(config\.php|lib\.php|instagram\.php|cron\.php|schema\.sql|app\.html|.*\.usado|.*\.md|.*\.bak|.*\.log|.*\.zip)$">
 Require all denied
 </FilesMatch>
 <IfModule mod_headers.c>

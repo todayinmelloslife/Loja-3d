@@ -131,9 +131,22 @@ function valida_doc(array $seg,array $d,?array $old,array $u): array {
   if ($c==='chat') { $d['uid']=$u['id']; txt($d['t']??'',2000); if ($old&&($old['uid']??'')!==$u['id']&&!in_array('admin',$u['roles'],true)) erro('só quem escreveu pode mudar a mensagem',403); }
   if ($c==='audit') { $d['uid']=$u['id']; }
   if ($c==='produtos'&&!empty($d['linkModelo'])&&(!is_string($d['linkModelo'])||mb_strlen($d['linkModelo'])>1000||!preg_match('#^(https|bambustudioopen|bambustudio|orcaslicer)://\S+$#i',$d['linkModelo']))) erro('link do modelo inválido');
+  if ($c==='posts') {
+    $ni=$d['ig']??null; $oi=$old['ig']??null; $adm=$u['owner']||in_array('admin',$u['roles'],true);
+    if ($ni!==null&&!is_array($ni)) erro('dados do Instagram inválidos');
+    $chave=fn($x)=>is_array($x)?json_encode([$x['agendar']??false,$x['quando']??'',$x['status']??'']):'';
+    if ($chave($ni)!==$chave($oi)) {
+      if (!$adm) erro('Só administradores agendam posts no Instagram.',403);
+      if (($oi['status']??'')==='publicado'||($oi['status']??'')==='processando') { $d['ig']=$oi; }
+      elseif (is_array($ni)) {
+        if (!empty($ni['agendar'])&&!preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d/',(string)($ni['quando']??''))) erro('data do agendamento inválida');
+        $d['ig']=['agendar'=>!empty($ni['agendar']),'quando'=>(string)($ni['quando']??''),'status'=>!empty($ni['agendar'])?'agendado':'','erro'=>'','agendadoPor'=>$u['id']];
+      }
+    } elseif ($oi!==null) $d['ig']=$oi;
+  }
   if ($c==='posts'&&!empty($d['link'])&&!preg_match('#^https://#i',(string)$d['link'])) erro('o link precisa começar com https://');
   foreach (['hex','corHex'] as $k) if (!empty($d[$k])&&!preg_match('/^#[0-9a-fA-F]{6}$/',(string)$d[$k])) erro('cor inválida');
-  foreach (['fotos','anexos'] as $k) if (isset($d[$k])) { if (!is_array($d[$k])) erro('arquivos inválidos'); foreach ($d[$k] as $f) if (!is_string($f)||!preg_match('/^[a-z0-9]{24}\.(jpg|png|webp|gif|pdf)$/',$f)) erro('arquivo inválido'); }
+  foreach (['fotos','anexos'] as $k) if (isset($d[$k])) { if (!is_array($d[$k])) erro('arquivos inválidos'); foreach ($d[$k] as $f) if (!is_string($f)||!preg_match('/^[a-z0-9]{24}\.(jpg|png|webp|gif|pdf|mp4|mov)$/',$f)) erro('arquivo inválido'); }
   if (!in_array($c,['audit','locks','acessos'],true)) {
     $d['atualizadoPor']=$u['id']; $d['atualizadoEm']=agora();
     if ($old) { if (isset($old['criadoPor'])) $d['criadoPor']=$old['criadoPor']; if (isset($old['criadoEm'])) $d['criadoEm']=$old['criadoEm']; }
