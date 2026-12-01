@@ -2,11 +2,12 @@
 declare(strict_types=1);
 if (PHP_VERSION_ID<80100) { http_response_code(500); header('Content-Type: application/json; charset=utf-8'); exit('{"erro":"O servidor precisa de PHP 8.2 ou mais novo (hPanel → Configuração do PHP)."}'); }
 require __DIR__.'/lib.php';
+require __DIR__.'/instagram.php';
 cabecalhos();
 header('Cache-Control: no-store');
 if (!cfg_arq()) erro('sistema não instalado — abra install.php',503);
 if ($_SERVER['REQUEST_METHOD']==='OPTIONS') erro('método não permitido',405);
-if ((int)($_SERVER['CONTENT_LENGTH']??0)>16*1024*1024) erro('envio grande demais',413);
+if ((int)($_SERVER['CONTENT_LENGTH']??0)>(($_GET['a']??'')==='upload'?110:16)*1024*1024) erro('envio grande demais',413);
 header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
 $a=$_GET['a']??'';
 $post=$_SERVER['REQUEST_METHOD']==='POST';
@@ -15,6 +16,7 @@ $raw=$post&&$a!=='upload'?file_get_contents('php://input',false,null,0,1048577):
 if (strlen($raw)>1048576) erro('envio grande demais',413);
 $in=$raw!==''?(json_decode($raw,true)??[]):[];
 if (!is_array($in)) erro('dados inválidos');
+if ($a==='pub') pub_servir();
 sessao();
 
 switch ($a) {
@@ -195,11 +197,11 @@ case 'upload':
   if (!$post) erro('método',405);
   $f=$_FILES['f']??null;
   if (!$f||$f['error']!==UPLOAD_ERR_OK) erro('envio falhou');
-  if ($f['size']>15*1024*1024) erro('arquivo maior que 15 MB');
   if (!is_uploaded_file($f['tmp_name'])) erro('envio inválido');
   $mime=(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
-  $ext=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','image/gif'=>'gif','application/pdf'=>'pdf'][$mime]??null;
-  if (!$ext) erro('tipo de arquivo não permitido (use JPG, PNG, WEBP, GIF ou PDF)');
+  $ext=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','image/gif'=>'gif','application/pdf'=>'pdf','video/mp4'=>'mp4','video/quicktime'=>'mov'][$mime]??null;
+  if (!$ext) erro('tipo de arquivo não permitido (use JPG, PNG, WEBP, GIF, PDF, MP4 ou MOV)');
+  if ($f['size']>(in_array($ext,['mp4','mov'],true)?100:15)*1024*1024) erro(in_array($ext,['mp4','mov'],true)?'vídeo maior que 100 MB':'arquivo maior que 15 MB');
   $id=rid(24).'.'.$ext; $dir=up_dir();
   if (!is_dir($dir)) mkdir($dir,0750,true);
   if (!move_uploaded_file($f['tmp_name'],"$dir/$id")) erro('não foi possível salvar o arquivo',500);
@@ -208,12 +210,45 @@ case 'upload':
 
 case 'file':
   $id=(string)($_GET['id']??'');
-  if (!preg_match('/^[a-z0-9]{24}\.(jpg|png|webp|gif|pdf)$/',$id)) erro('não encontrado',404);
+  if (!preg_match('/^[a-z0-9]{24}\.(jpg|png|webp|gif|pdf|mp4|mov)$/',$id)) erro('não encontrado',404);
   $r=q('SELECT mime FROM files WHERE id=?',[$id])->fetch(); $fp=up_dir()."/$id"; if (!is_file($fp)) $fp=__DIR__."/uploads/$id";
   if (!$r||!is_file($fp)) erro('não encontrado',404);
   header_remove('Content-Type'); header('Content-Type: '.$r['mime']); header('Content-Length: '.filesize($fp));
   header('Cache-Control: private, max-age=86400'); header("Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
   header('Content-Disposition: inline; filename="'.$id.'"');
   readfile($fp); exit;
+
+case 'ig_status':
+  if (!$u['owner']&&!in_array('admin',$u['roles'],true)) out(['conectado'=>false,'admin'=>false]);
+  $c=ig_conta(); out(['conectado'=>(bool)$c,'admin'=>true,'user'=>$c['user']??'','cron'=>(int)seg('ig_cron_em','0'),'caminho'=>__DIR__.'/cron.php']);
+
+case 'ig_conectar':
+  if (!$post) erro('método',405);
+  if (!$u['owner']&&!in_array('admin',$u['roles'],true)) { evento('negado','ig_conectar'); erro('só administradores',403); }
+  $site='https://'.explode(':',$_SERVER['HTTP_HOST']??'')[0].rtrim(str_replace('\\','/',dirname($_SERVER['SCRIPT_NAME']??'/')),'/');
+  if (!empty(cfg()['ig_site'])) $site=(string)cfg()['ig_site'];
+  try { $r=ig_conectar((string)($in['token']??''),$site); } catch (Throwable $e) { erro($e->getMessage()); }
+  evento('ig_conectado',$r['user']); out(['ok'=>true]+$r);
+
+case 'ig_desconectar':
+  if (!$post) erro('método',405);
+  if (!$u['owner']&&!in_array('admin',$u['roles'],true)) erro('só administradores',403);
+  foreach (['ig_token','ig_uid','ig_user','ig_token_em'] as $k) seg_set($k,null);
+  evento('ig_desconectado',''); out(['ok'=>true]);
+
+case 'ig_tick':
+  if (!$post) erro('método',405);
+  if (!$u['owner']&&!in_array('admin',$u['roles'],true)) out(['feitos'=>0]);
+  out(ig_processa(3));
+
+case 'ig_agora':
+  if (!$post) erro('método',405);
+  if (!$u['owner']&&!in_array('admin',$u['roles'],true)) erro('só administradores',403);
+  $p=(string)($in['p']??''); $seg=valida_caminho($p); if ($seg[0]!=='posts') erro('post inválido');
+  $r=q('SELECT data FROM docs WHERE path=? AND deleted=0',[$p])->fetch(); if (!$r) erro('post não encontrado');
+  $d=json_decode($r['data'],true)?:[]; $ig=$d['ig']??[];
+  if (($ig['status']??'')==='publicado') erro('Esse post já foi publicado.');
+  if (($ig['status']??'')!=='processando') grava_sistema($p,['ig'=>['agendar'=>true,'status'=>'agendado','quando'=>gmdate('Y-m-d\TH:i:s.000\Z'),'erro'=>'','agendadoPor'=>$u['id']]]);
+  out(ig_processa(1));
 }
 erro('ação desconhecida',404);
