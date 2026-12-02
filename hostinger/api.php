@@ -191,6 +191,14 @@ case 'revogar':
   q("INSERT INTO ajustes (k,v) VALUES ('epoca','1') ON DUPLICATE KEY UPDATE v=CAST(v AS UNSIGNED)+1");
   evento('sessoes_revogadas','todas'); out(['ok'=>true]);
 
+case 'loja_chave':
+  if (!$post) erro('método',405);
+  if (!$u['owner']) { evento('negado','loja_chave'); erro('só a dona da conta',403); }
+  $k=bin2hex(random_bytes(32));
+  q("INSERT INTO ajustes (k,v) VALUES ('loja_segredo',?) ON DUPLICATE KEY UPDATE v=VALUES(v)",[$k]);
+  evento('loja_chave','gerada');
+  out(['chave'=>$k,'url'=>'https://'.preg_replace('/[^A-Za-z0-9.\-:]/','',$_SERVER['HTTP_HOST']??'').rtrim(str_replace('\\','/',dirname($_SERVER['SCRIPT_NAME']??'/')),'/').'/loja.php']);
+
 case 'upload':
   if (!$post) erro('método',405);
   $f=$_FILES['f']??null;
