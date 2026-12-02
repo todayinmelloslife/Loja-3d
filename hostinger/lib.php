@@ -6,14 +6,14 @@ define('HASH',defined('PASSWORD_ARGON2ID')?PASSWORD_ARGON2ID:PASSWORD_DEFAULT);
 const MODULOS=['painel','estoque','produtos','pronto','pedidos','producao','qualidade','logistica','compras','financeiro','custos','relatorios','tarefas','posts','chat','equipe','config','lixeira','ajuda'];
 const PAPEIS_OK=['admin','socio','producao','estoque','vendas','financeiro'];
 const NIV=['view'=>1,'interact'=>2,'admin'=>3,'owner'=>4];
-const REGRAS=[[''=>['interact','interact']],['fin'=>['admin','admin']],['config'=>['interact','admin']],['membros'=>['interact','admin']],['audit'=>['admin','admin']],['audit/{self}'=>['interact','interact']],['acessos'=>['admin','admin']],['acessos/{self}'=>['interact','interact']],['data/users'=>['owner','owner']],['data/users/{self}'=>['interact','interact']]];
+const REGRAS=[[''=>['interact','interact']],['fin'=>['admin','admin']],['fechamentos'=>['admin','admin']],['config'=>['interact','admin']],['membros'=>['interact','admin']],['audit'=>['admin','admin']],['audit/{self}'=>['interact','interact']],['acessos'=>['admin','admin']],['acessos/{self}'=>['interact','interact']],['data/users'=>['owner','owner']],['data/users/{self}'=>['interact','interact']]];
 const COMUM=['tarefas','posts','chat','locks','audit','acessos','data'];
 const PAPEIS=[
- 'socio'=>['materiais','produtos','impressoras','ordens','clientes','pedidos','fornecedores','compras','movs','fin','config'],
+ 'socio'=>['materiais','produtos','impressoras','ordens','clientes','pedidos','fornecedores','compras','movs','fin','config','fechamentos'],
  'producao'=>['materiais','produtos','impressoras','ordens','movs'],
  'estoque'=>['materiais','produtos','compras','fornecedores','movs'],
  'vendas'=>['pedidos','clientes','produtos','ordens','movs'],
- 'financeiro'=>['fin','compras','fornecedores','movs','materiais']];
+ 'financeiro'=>['fin','fechamentos','compras','fornecedores','movs','materiais']];
 
 function cfg_fora(): string { return dirname(__DIR__).'/central-config.php'; }
 function cfg_arq(): ?string { foreach ([cfg_fora(),__DIR__.'/config.php'] as $f) if (@is_file($f)) return $f; return null; }
