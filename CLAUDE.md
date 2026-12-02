@@ -39,13 +39,14 @@ materiais (estoque em g/un, custoUnit = custo médio ponderado), produtos (tipo 
 Exclusão é lógica (`excluido:true`) → Lixeira. Toda gravação passa por `save()` que audita antes/depois.
 
 ## Regras de negócio decididas com a Duda
-- Ordem do menu: Painel, Estoque e matéria-prima, Produtos, Pedidos, Produção 3D, Qualidade, Logística, Compras, Financeiro, Custos, Relatórios, Tarefas, Posts, Chat, Equipe, Configurações, Lixeira, Como usar.
+- Ordem do menu: Painel, Estoque e matéria-prima, Produtos, Produtos em estoque, Pedidos, Produção 3D, Qualidade, Logística, Compras, Financeiro, Custos, Relatórios, Tarefas, Posts, Chat, Equipe, Configurações, Lixeira, Como usar.
 - **Sem**: SKU, status do produto, lote, data de compra, estoque mínimo manual, previsão de entrega, DRE, preço diferente por canal.
 - Material: tipo, material, marca, cor, quanto vem (kg ou g; 1 rolo = 1 kg), preço pago, **quem pagou** (gera uma compra "Recebida" → investimento da pessoa).
 - Filamento < 200 g = alerta automático + aviso.
 - Produto: nome, coleção, materiais por peça (cor + gramas), tempo de impressão; ela define **% de lucro** e o sistema sugere o preço (botão "usar"). Preço pode ficar vazio.
 - Uma impressora só: dados dela ficam em Custos (impPot, impValor, impVida, impManut).
 - Botão **Produzi** = baixa por receita (igual ao app de biscoitos "Custos da Fornada" dela).
+- **Produtos em estoque** (módulo `pronto`): registrar o que produziu escolhendo produto + cor numa lista dos filamentos do estoque (cor que o produto ainda não tem vira uma variação nova trocando o filamento principal), quantidade, quem investiu (`ordens.investidoPor`, só registro) e se desconta o filamento. Mostra peças prontas por produto/cor, ajuste (saída, defeito, contagem) e histórico (`ordens.peReg`).
 - Kits aceitam produtos, materiais e "itens feitos por mim" (tipo insumo: cartinha, adesivo, embalagem).
 - Acerto de contas: investiu (compras/despesas pagas pela pessoa + aportes) − devolvido (Reembolso a sócio) → depois divide o lucro.
 - Arrastar para a esquerda = lixo (com Desfazer). Chat com aviso, som, contador e silenciar.
