@@ -213,7 +213,7 @@ const hm=min=>{min=Math.round(+min||0);return (min>=60?Math.floor(min/60)+'h ':'
 const sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
 const D10=s=>{s=String(s||'');if(s.length>10&&s.includes('T')){const d=new Date(s);if(!isNaN(d)){d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}}return s.slice(0,10)};
 
-const COLS=['chat','posts','pedidosacesso','membros','materiais','produtos','impressoras','ordens','clientes','pedidos','fornecedores','compras','movs','tarefas','config','fin','acessos'];
+const COLS=['chat','posts','pedidosacesso','membros','materiais','produtos','impressoras','ordens','clientes','pedidos','fornecedores','compras','movs','tarefas','config','fin','acessos','fechamentos'];
 const S={varSel:{},db:null,user:null,assets:null,dl:null,uid:null,owner:false,admin:false,me:null,d:{},ix:{},ready:new Set(),names:{},audit:{},route:'painel',tab:{},f:{},boot:false,ro:false};
 COLS.forEach(c=>{S.d[c]=[];S.ix[c]=new Map()});
 const L=c=>S.d[c].filter(x=>!x.excluido);
@@ -363,6 +363,69 @@ function finRows(){const c=cfg(),r=[];
  return r}
 const saldoIni=()=>num(G('fin','saldo')?.valor);
 function caixa(ate){const rows=finRows().filter(r=>r.pago&&!r.pessoal&&(!ate||r.data<=ate));return saldoIni()+sum(rows,r=>r.tipo==='receita'?r.valor:-r.valor)}
+const socios=()=>L('membros').filter(m=>m.ativo!==false&&(m.roles||[]).some(r=>['admin','socio'].includes(r)));
+function fmCfg(){const x=G('fechamentos','config');if(x)return x;const so=socios(),achar=re=>so.find(m=>re.test(nm(m.id)))?.id,du=achar(/duda|eduarda/i)||so[0]?.id||'',jo=achar(/jo[aã]o|pazinato/i)||so.find(m=>m.id!==du)?.id||'',dn={};so.forEach(m=>dn[m.id]=rd(100/so.length,2));
+ return{trabalhoPct:40,caixaPct:10,impDono:jo,donos:dn,ativ:[['Marketing, redes sociais, vídeos e conteúdo',du,30],['Atendimento, vendas e responder clientes',du,15],['Embalagem e cartinhas',du,10],['Branding, identidade visual e sistema interno',du,5],['Produção: imprimir, trocar filamento, acabamento',jo,25],['Controle de qualidade',jo,10],['Programação do site de vendas',jo,5]].map(([n,u,p])=>({n,u,p})),fixos:[],padrao:true}}
+const mesTxt=m=>new Date(m+'-15T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+const mesAnt=m=>{const d=new Date(m+'-15T12:00');d.setMonth(d.getMonth()-1);return d.toISOString().slice(0,7)};
+function fmCalc(mes,K){const c=cfg(),I=L('impressoras'),em=d=>String(d||'').slice(0,7)===mes,CX='',ac={},add=(k,cat,v)=>{if(!(v>0))return;ac[k]=ac[k]||{};ac[k][cat]=rd((ac[k][cat]||0)+v,2)};
+ const R=finRows(),vendas=sum(R.filter(r=>r.tipo==='receita'&&r.pago&&em(r.data)&&!NAOOPER.includes(r.cat)),r=>r.valor);
+ const donos=Object.entries(K.donos||{}).filter(([u,v])=>u&&num(v)>0),dTot=sum(donos,d=>num(d[1]))||1;
+ const quemPagou=mid=>{const t={};L('compras').filter(x=>x.status!=='Cancelada'&&x.pago).forEach(x=>(x.itens||[]).filter(i=>i.mid===mid).forEach(i=>{const k=x.pagoPor||CX;t[k]=(t[k]||0)+num(i.v)}));const tot=sum(Object.values(t),v=>v);return tot>0?Object.entries(t).map(([k,v])=>[k,v/tot]):donos.map(([u,v])=>[u,num(v)/dTot])};
+ const O=L('ordens').filter(o=>o.baixada&&em(D10(o.concluidaEm||o.inicio)));let gramas=0,filR=0,horas=0,impR=0;
+ O.forEach(o=>{(o.consumo&&o.consumo.length?o.consumo:o.bomPrev||[]).forEach(r=>{const m=G('materiais',r.id);if(!m||m.tipo!=='filamento')return;const v=num(r.q)*num(m.custoUnit);gramas+=num(r.q);filR+=v;quemPagou(m.id).forEach(([k,f])=>add(k,'fil',v*f))});
+  const h=num(o.tempoReal||o.tempoPrev)/60,imp=G('impressoras',o.impId)||(I.length===1?I[0]:{potenciaW:c.impPot,valor:c.impValor,vidaUtilH:c.impVida,manutH:c.impManut}),v=h*(num(imp.potenciaW||120)/1000*num(c.kwh)+num(imp.valor)/Math.max(1,num(imp.vidaUtilH)||5000)+num(imp.manutH));horas+=h;impR+=v;add(K.impDono||CX,'imp',v)});
+ (K.fixos||[]).forEach(f=>add(f.u||CX,'fixo',num(f.v)));
+ const so_fil=x=>(x.itens||[]).length&&(x.itens||[]).every(i=>G('materiais',i.mid)?.tipo==='filamento');
+ const desp=R.filter(r=>r.tipo==='despesa'&&r.pago&&em(r.data)&&!NAOOPER.includes(r.cat)&&!(r.src==='compra'&&so_fil(G('compras',r.id)||{}))&&!(r.src==='fin'&&G('fin',r.id)?.fech));desp.forEach(r=>add(r.pagoPor||CX,'desp',r.valor));
+ const ant=G('fechamentos',mesAnt(mes));Object.entries(ant&&!ant.excluido?ant.pendente||{}:{}).forEach(([k,v])=>add(k,'pend',num(v)));
+ const devido={};Object.keys(ac).forEach(k=>devido[k]=rd(sum(Object.values(ac[k]),v=>v),2));const totDev=sum(Object.values(devido),v=>v);
+ const f=totDev>vendas?(vendas>0?vendas/totDev:0):1,pago={},pendente={};Object.keys(devido).forEach(k=>{pago[k]=rd(devido[k]*f,2);if(k&&devido[k]-pago[k]>0.004)pendente[k]=rd(devido[k]-pago[k],2)});
+ const lucro=rd(Math.max(0,vendas-totDev),2),cxL=rd(lucro*num(K.caixaPct)/100,2),resto=lucro-cxL,trab=rd(resto*num(K.trabalhoPct)/100,2),don=rd(resto-trab,2);
+ const at=(K.ativ||[]).filter(a=>a.u&&num(a.p)>0),pTot=sum(at,a=>num(a.p))||1,tr={};at.forEach(a=>tr[a.u]=(tr[a.u]||0)+trab*num(a.p)/pTot);const dn={};donos.forEach(([u,v])=>dn[u]=don*num(v)/dTot);
+ const pessoas=[...new Set([...donos.map(d=>d[0]),...Object.keys(ac).filter(Boolean),...Object.keys(tr)])].sort((a,b)=>(b===S.uid)-(a===S.uid)),tot={};
+ pessoas.forEach(u=>tot[u]=rd((pago[u]||0)+(tr[u]||0)+(dn[u]||0),2));tot[CX]=rd((pago[CX]||0)+cxL+(at.length?0:trab)+(donos.length?0:don),2);
+ return{mes,vendas:rd(vendas,2),gramas:rd(gramas,1),filR:rd(filR,2),horas:rd(horas,2),impR:rd(impR,2),ac,devido,pago,pendente,f:rd(f,4),lucro,cxL,trab:rd(trab,2),don,tr,dn,pessoas,tot,desp:desp.map(r=>({d:r.desc,v:r.valor,k:r.pagoPor||''})),fixos:K.fixos||[],K:{trabalhoPct:K.trabalhoPct,caixaPct:K.caixaPct}}}
+function fmView(){const t=today(),mes=S.f.fmes||t.slice(0,7),K=fmCfg(),fe=G('fechamentos',mes),fech=fe&&!fe.excluido&&fe.calc,x=fech?fe.calc:fmCalc(mes,K),cols=[...x.pessoas,''],cn=k=>k?esc(nm(k)):'Caixa',m=v=>v?brl(v):'';
+ const linha=(rot,fn,cl='')=>`<tr class="${cl}"><td>${rot}</td>${cols.map(k=>`<td class="r">${fn(k)}</td>`).join('')}</tr>`,cat=(k,c)=>(x.ac[k]||{})[c]||0;
+ let h=`<div class="bar">${fi('fmes','Mês','month',{def:t.slice(0,7)})}<span class="sp"></span><button class="btn ghost" data-act="fmCfg">Configurar divisão</button>${fech?`<span class="pill p-ok">Fechado em ${fdt(String(fe.fechadoEm).slice(0,10))}</span><button class="btn sm bad" data-act="fmDesfazer" data-m="${mes}">Desfazer fechamento</button>`:mes<=t.slice(0,7)?`<button class="btn" data-act="fmFechar" data-m="${mes}">Fechar o mês</button>`:''}</div>`;
+ if(K.padrao)h+=`<div class="note">Usando a divisão combinada: reembolso → ${num(K.caixaPct)}% caixa → ${num(K.trabalhoPct)}% trabalho (pelos pesos) → resto entre as donas. Confira em <b>Configurar divisão</b> e cadastre os <b>custos fixos</b> (hospedagem, domínio…).</div>`;
+ h+=`<div class="kpis"><div class="kpi hot"><span>Vendas pagas em ${esc(mesTxt(mes))}</span><b>${brl(x.vendas)}</b></div><div class="kpi"><span>Reembolsos</span><b>${brl(sum(Object.values(x.devido),v=>v))}</b>${x.f<1?`<small>só deu para pagar ${pct(x.f)} — o resto passa para o próximo mês</small>`:''}</div><div class="kpi pk"><span>Lucro para dividir</span><b>${brl(x.lucro)}</b></div></div>`;
+ h+=win(`Como fica ${esc(mesTxt(mes))}`,`<div class="tw"><table><thead><tr><th></th>${cols.map(k=>`<th class="r">${cn(k)}</th>`).join('')}</tr></thead><tbody>
+  ${linha(`<b>Filamento usado</b> <span class="small muted">${n2(x.gramas,0)} g · ${brl(x.filR)} · volta para quem pagou o rolo</span>`,k=>m(cat(k,'fil')))}
+  ${linha(`<b>Impressora</b> <span class="small muted">${n2(x.horas,1)} h · luz, desgaste e manutenção</span>`,k=>m(cat(k,'imp')))}
+  ${linha(`<b>Custos fixos</b> <span class="small muted">${esc(x.fixos.map(f=>f.n).join(', ')||'nenhum cadastrado')}</span>`,k=>m(cat(k,'fixo')))}
+  ${linha(`<b>Despesas do mês</b> <span class="small muted">${x.desp.length} lançamento(s)</span>`,k=>m(cat(k,'desp')))}
+  ${Object.values(x.ac).some(a=>a.pend)?linha('<b>Pendente do mês passado</b>',k=>m(cat(k,'pend'))):''}
+  ${x.f<1?linha('<b>Reembolso pago agora</b>',k=>m(x.pago[k])):''}
+  ${linha(`<b>Lucro que sobra: ${brl(x.lucro)}</b>`,()=>'','t')}
+  ${linha(`Caixa da empresa (${num(x.K.caixaPct)}%)`,k=>k?'':m(x.cxL))}
+  ${linha(`Trabalho (${num(x.K.trabalhoPct)}% = ${brl(x.trab)}, pelos pesos)`,k=>m(rd(x.tr[k]||0,2)))}
+  ${linha(`Donas (${brl(x.don)})`,k=>m(rd(x.dn[k]||0,2)))}
+  ${linha('<b>Total do mês</b>',k=>`<b>${brl(x.tot[k]||0)}</b>`,'t')}
+  ${Object.keys(x.pendente).length?linha('Fica para o próximo mês',k=>m(x.pendente[k])):''}
+ </tbody></table></div><p class="small muted">Reembolso = filamento usado (pelas peças registradas no mês) + impressora (horas impressas) + custos fixos + despesas pagas do bolso. O que o caixa pagou volta para o caixa. ${fech?'Valores congelados no dia do fechamento.':'Clique em <b>Fechar o mês</b> para registrar os pagamentos no Financeiro.'}</p>`);
+ if(x.desp.length)h+=win('Despesas do mês consideradas',table([{h:'Descrição',f:r=>esc(r.d)},{h:'Pagou',f:r=>r.k?esc(nm(r.k)):'Caixa'},{h:'Valor',n:1,f:r=>brl(r.v)}],x.desp.map((r,i)=>({...r,id:i}))));
+ return h}
+function fmRow(kind,a={}){const op=memberOpts();return kind==='at'?`<div class="bomr" style="grid-template-columns:minmax(0,1fr) 150px 80px 44px">${F('','at_n',a.n||'','text',{ph:'Atividade'})}${F('','at_u',a.u||'','select',{opts:op,blankTxt:'Quem faz'})}${F('','at_p',a.p??'','number',{ph:'peso'})}<button type="button" class="btn sm ghost" data-act="bomDel" aria-label="Tirar">×</button></div>`:`<div class="bomr" style="grid-template-columns:minmax(0,1fr) 110px 150px 44px">${F('','fx_n',a.n||'','text',{ph:'Hospedagem, domínio…'})}${F('','fx_v',a.v??'','number',{ph:'R$ / mês'})}${F('','fx_u',a.u||'','select',{opts:op,blankTxt:'Caixa da empresa'})}<button type="button" class="btn sm ghost" data-act="bomDel" aria-label="Tirar">×</button></div>`}
+function fmCfgModal(){const K=fmCfg(),so=socios(),op=memberOpts();
+ modal('Configurar divisão do mês',`<div class="fg">${F('% do lucro para o caixa da empresa','caixaPct',K.caixaPct,'number',{hint:'separado antes de dividir'})}${F('% do lucro para o trabalho','trabalhoPct',K.trabalhoPct,'number',{hint:'dividido pelos pesos das atividades'})}${F('A impressora é de','impDono',K.impDono,'select',{opts:op,blankTxt:'Caixa da empresa',hint:'luz, desgaste e manutenção voltam para essa pessoa'})}</div>
+ <fieldset><legend>Parte das donas (o que sobra depois do trabalho)</legend><div class="fg">${so.map(m=>F(nm(m.id)+' (%)','dn_'+m.id,(K.donos||{})[m.id]??'','number')).join('')||'<p class="small muted">Nenhuma pessoa com função Sócio ou Administrador em Equipe.</p>'}</div><p class="small muted">Se ninguém pagou o rolo pelo sistema (Compras), o filamento volta nessa mesma proporção.</p></fieldset>
+ <fieldset><legend>Atividades e pesos (parte do trabalho)</legend><div id="fmat">${(K.ativ||[]).map(a=>fmRow('at',a)).join('')}</div><button type="button" class="btn sm ghost" data-act="fmAdd" data-k="at">+ atividade</button><p class="small" id="fmatsum"></p></fieldset>
+ <fieldset><legend>Custos fixos do mês</legend><div id="fmfx">${(K.fixos||[]).map(a=>fmRow('fx',a)).join('')}</div><button type="button" class="btn sm ghost" data-act="fmAdd" data-k="fx">+ custo fixo</button><p class="small muted">Coisas que se pagam todo mês. Não lance de novo em Lançamentos, senão conta duas vezes.</p></fieldset>`,
+ async o=>{const pc=k=>{const v=num(o[k]);if(v<0||v>100)throw new Error('Porcentagem precisa ficar entre 0 e 100.');return v};const donos={};so.forEach(m=>{const v=num(o['dn_'+m.id]);if(v>0)donos[m.id]=v});
+  const ns=all(o,'at_n'),us=all(o,'at_u'),ps=all(o,'at_p'),ativ=ns.map((n,i)=>({n:String(n).trim(),u:us[i]||'',p:num(ps[i])})).filter(a=>a.n&&a.p>0);
+  const fn=all(o,'fx_n'),fv=all(o,'fx_v'),fu=all(o,'fx_u'),fixos=fn.map((n,i)=>({n:String(n).trim(),v:rd(num(fv[i]),2),u:fu[i]||''})).filter(f=>f.n&&f.v>0);
+  if(!Object.keys(donos).length)throw new Error('Coloque a % de pelo menos uma dona.');
+  await save('fechamentos','config',{caixaPct:pc('caixaPct'),trabalhoPct:pc('trabalhoPct'),impDono:o.impDono||'',donos,ativ,fixos,padrao:false},'configurou divisão');toast('Divisão salva')},
+ {wide:1,onInput:f=>{const ps=$$('[name=at_p]',f),us=$$('[name=at_u]',f),t={};ps.forEach((p,i)=>{const u=us[i].value;if(u)t[u]=(t[u]||0)+num(p.value)});const T=sum(Object.values(t),v=>v)||1;const e=$('#fmatsum');if(e)e.innerHTML='Trabalho fica: '+Object.entries(t).map(([u,v])=>`<b>${esc(nm(u))} ${pct(v/T)}</b>`).join(' · ')}})}
+async function fmFechar(mes){const K=fmCfg(),x=fmCalc(mes,K);if(!(x.vendas>0)&&!confirm('Não teve venda paga neste mês. Fechar mesmo assim?'))return;
+ if(!confirm(`Fechar ${mesTxt(mes)}? Vou registrar os pagamentos no Financeiro:\n`+x.pessoas.map(u=>`${nm(u)}: ${brl(x.tot[u]||0)}`).join('\n')))return;
+ const ids=[],dia=today(),cria=async(u,cat,desc,v)=>{if(!(v>0.004))return;ids.push(await save('fin',null,{tipo:'despesa',cat,desc,valor:rd(v,2),data:dia,venc:dia,fixa:false,pago:true,pagoEm:dia,pagoPor:'',para:u,forma:'',obs:'Gerado pelo fechamento do mês',anexos:[],fech:mes},'fechamento do mês'))};
+ for(const u of x.pessoas){await cria(u,'Reembolso a sócio',`Fechamento ${mes.slice(5)}/${mes.slice(0,4)} · reembolso`,x.pago[u]||0);await cria(u,'Distribuição de lucros',`Fechamento ${mes.slice(5)}/${mes.slice(0,4)} · trabalho + lucro`,(x.tr[u]||0)+(x.dn[u]||0))}
+ await save('fechamentos',mes,{mes,calc:x,pendente:x.pendente,finIds:ids,fechadoEm:now(),fechadoPor:S.uid,excluido:false},'fechou o mês');toast('Mês fechado')}
+async function fmDesfazer(mes){const fe=G('fechamentos',mes);if(!fe||!confirm('Desfazer o fechamento? Os pagamentos gerados vão para a Lixeira.'))return;
+ for(const id of fe.finIds||[])if(G('fin',id))await save('fin',id,{excluido:true,excluidoPor:S.uid,excluidoEm:now()},'desfez fechamento');await save('fechamentos',mes,{excluido:true,excluidoPor:S.uid,excluidoEm:now()},'desfez fechamento');toast('Fechamento desfeito')}
 const NAOOPER=['Retirada de sócios','Distribuição de lucros','Aporte','Investimento','Reembolso a sócio'];
 
 /* ======================= VIEWS ======================= */
@@ -637,7 +700,8 @@ function logModal(id){const p=G('pedidos',id),cl=G('clientes',p.cliId)||{},c=cfg
 /* ---------- FINANCEIRO ---------- */
 V.financeiro=()=>{if(!S.admin&&window.HOSTED)return`<div class="note">O financeiro é só para quem tem a função <b>Sócio</b>, <b>Financeiro</b> ou <b>Administrador</b>. Peça para a administradora ajustar em Equipe.</div>`;if(!S.admin)return`<div class="note">Os dados financeiros ficam protegidos no servidor: só quem tem acesso de <b>Editor</b> ao app consegue ler. Peça para a administradora mudar seu nível no botão Compartilhar do claude.ai.</div>`;
  const tb=tabOf('fn','cx'),t=today(),R=finRows(),c=cfg();let h=`<div class="kpis"><div class="kpi hot"><span>Saldo em caixa</span><b>${brl(caixa())}</b><small>inicial ${brl(saldoIni())}</small></div><div class="kpi"><span>A receber</span><b>${brl(sum(R.filter(r=>!r.pago&&r.tipo==='receita'),r=>r.valor))}</b></div><div class="kpi pk"><span>A pagar</span><b>${brl(sum(R.filter(r=>!r.pago&&r.tipo==='despesa'),r=>r.valor))}</b></div><div class="kpi"><span>Saldo projetado 30 dias</span><b>${brl(caixa()+sum(R.filter(r=>!r.pago&&r.venc<=addD(t,30)),r=>r.tipo==='receita'?r.valor:-r.valor))}</b></div></div>`;
- h+=tabs('fn',[['cx','Fluxo de caixa'],['lc','Lançamentos'],['ct','Contas a pagar e receber'],['ac','Acerto de contas']]);
+ h+=tabs('fn',[['cx','Fluxo de caixa'],['lc','Lançamentos'],['ct','Contas a pagar e receber'],['ac','Acerto de contas'],['fm','Fechamento do mês']]);
+ if(tb==='fm')return h+fmView();
  const per=`${fi('fde','De','date',{def:t.slice(0,8)+'01'})}${fi('fate','Até','date',{def:t})}`;
  if(tb==='cx'){const ms=[...Array(6)].map((_,i)=>{const d=new Date(t+'T12:00');d.setDate(1);d.setMonth(d.getMonth()-5+i);return d.toISOString().slice(0,7)});
   const rows=ms.map(m=>{const a=R.filter(r=>r.pago&&!r.pessoal&&r.data.slice(0,7)===m);return{id:m,m,e:sum(a.filter(r=>r.tipo==='receita'),r=>r.valor),s:sum(a.filter(r=>r.tipo==='despesa'),r=>r.valor),fim:caixa(m+'-31')}});const mx=Math.max(...rows.map(r=>Math.max(r.e,r.s)),1);
@@ -876,7 +940,7 @@ const ACT={
   if(!await ask(`Aplicar ${ch.length} ajuste(s) de inventário?`))return;closeModal();for(const x of ch)await mov('m',x.m.id,num(x.v)-num(x.m.estoque),'inventário','contagem física');toast('Inventário aplicado')},
  cpEdit:d=>cpModal(d.id),cpReceber:d=>cpReceber(d.id),fornEdit:d=>fornModal(d.id),
  opNew:d=>opNewModal(d.pid),opView:d=>opView(d.id),opFalha:d=>opFalha(d.id),opConcluir:d=>opConcluir(d.id),impEdit:d=>impModal(d.id),
- pedEdit:d=>pedModal(d.id),pedEtapa:d=>pedEtapa(d.id),peNovo:d=>peModal(d.g),peAjuste:d=>peAjuste(d.id),pePick:(d,el)=>{const f=el.closest('form');f.mat.value=d.id;S.onInput?.(f)},abrirModelo:(d,el)=>{const u=el.getAttribute('href');if(!linkOk(u))return;if(/^https:/i.test(u))window.open(u,'_blank','noopener');else location.href=u},catVerif:()=>catVerif(),catCompletar:async()=>{closeModal();const r=await fetch('catalogo/modelos.json',{cache:'no-store'});if(!r.ok)return;const j=await r.json();S.catRun=1;try{await catRun(j,'catalogo/fotos/',catProg);await catDedupe(j)}finally{S.catRun=0}catVerif()},cliEdit:d=>cliModal(d.id,d.quick),logEdit:d=>logModal(d.id),
+ pedEdit:d=>pedModal(d.id),pedEtapa:d=>pedEtapa(d.id),fmCfg:()=>fmCfgModal(),fmAdd:d=>{$(d.k==='at'?'#fmat':'#fmfx').insertAdjacentHTML('beforeend',fmRow(d.k));S.onInput?.($('#mform'))},fmFechar:d=>fmFechar(d.m),fmDesfazer:d=>fmDesfazer(d.m),peNovo:d=>peModal(d.g),peAjuste:d=>peAjuste(d.id),pePick:(d,el)=>{const f=el.closest('form');f.mat.value=d.id;S.onInput?.(f)},abrirModelo:(d,el)=>{const u=el.getAttribute('href');if(!linkOk(u))return;if(/^https:/i.test(u))window.open(u,'_blank','noopener');else location.href=u},catVerif:()=>catVerif(),catCompletar:async()=>{closeModal();const r=await fetch('catalogo/modelos.json',{cache:'no-store'});if(!r.ok)return;const j=await r.json();S.catRun=1;try{await catRun(j,'catalogo/fotos/',catProg);await catDedupe(j)}finally{S.catRun=0}catVerif()},cliEdit:d=>cliModal(d.id,d.quick),logEdit:d=>logModal(d.id),
  finEdit:d=>finModal(d.id),
  finOpen:d=>{const r=finRows().find(x=>x.id===d.id);if(!r)return;if(r.src==='fin')finModal(r.id);else if(r.src==='compra')cpModal(r.id);else if(r.src==='pedido')pedModal(r.id);else toast('Lançamento automático: edite o pedido')},
  finPagar:async d=>{if(d.src==='fin')await save('fin',d.id,{pago:true,pagoEm:today()},'baixou conta');else if(d.src==='compra')await save('compras',d.id,{pago:true,pagoEm:today()},'pagou compra');else if(d.src==='pedido')await save('pedidos',d.id,{pag:'Pago',pagoEm:now()},'recebeu pedido');toast('Baixa registrada')},
