@@ -97,6 +97,9 @@ case 'pedido':
   } finally { q("SELECT RELEASE_LOCK('loja_pedido')"); }
   out(['ok'=>true,'numero'=>$numero]);
 
+case 'ping':
+  assinado(); out(['ok'=>true]);
+
 case 'estorno':
   $d=assinado();
   $mp=preg_replace('/\D/','',(string)($d['mpId']??''));

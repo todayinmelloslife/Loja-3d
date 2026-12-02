@@ -20,7 +20,7 @@ Código compacto, limpo, sem comentários desnecessários.
   - `.htaccess` — HTTPS, rewrite `_blob/<id>` → `api.php?a=file`, bloqueio de arquivos internos, cabeçalhos/CSP.
 - `catalogo/` — `modelos.json` (catálogo de modelos com placas/cores) + `fotos/`. O `build_hosted.py` copia para `hostinger/catalogo/`; no primeiro acesso de uma administradora, `catAuto()` cadastra tudo sozinho e marca `config/geral.catalogoV`. Também dá para importar à mão em Produtos → Importar modelos (`catalogo/montar.py` gera o arquivo com fotos embutidas).
 - `build_hosted.py` — tira os scripts embutidos para `app.js`, injeta `shim.js` e troca `/_blob/` por `_blob/`. Uso: `python3 build_hosted.py app/index.html hostinger`.
-- `testes/` — `mock.js` + `gerar_mock.py` (banco falso em memória → `testes/t.html`), Playwright `run4/5/7.py` (modo artifact), `e2e2.py`/`e2e3.py` (navegador contra o PHP real), `sec_test.py` (76 ataques), `router.php` (emula o .htaccess no `php -S`), `loja_test.py` (29 checagens da porta da loja + recebimento do pedido no app). Rode tudo da raiz do repositório.
+- `testes/` — `mock.js` + `gerar_mock.py` (banco falso em memória → `testes/t.html`), Playwright `run4/5/7.py` (modo artifact), `e2e2.py`/`e2e3.py` (navegador contra o PHP real), `sec_test.py` (76 ataques), `router.php` (emula o .htaccess no `php -S`), `loja_test.py` (checagens da porta da loja, inclusive `ping` usado pelo instalador da loja, + recebimento do pedido no app). Rode tudo da raiz do repositório.
 - `.github/workflows/deploy.yml` — a cada push no `main`, gera `hostinger/app.*` e publica só `hostinger/` no ramo `deploy` (o que a Hostinger puxa).
 
 ## Como testar
