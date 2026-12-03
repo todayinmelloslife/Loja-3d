@@ -19,4 +19,5 @@ cat=os.path.join(os.path.dirname(os.path.abspath(__file__)),'catalogo')
 if os.path.isdir(cat):
     out=os.path.join(dst,'catalogo');shutil.rmtree(out,ignore_errors=True);os.makedirs(os.path.join(out,'fotos'))
     shutil.copy(os.path.join(cat,'modelos.json'),out)
+    if os.path.isfile(os.path.join(cat,'posts.json')):shutil.copy(os.path.join(cat,'posts.json'),out)
     for f in glob.glob(os.path.join(cat,'fotos','*.jpg')):shutil.copy(f,os.path.join(out,'fotos'))
