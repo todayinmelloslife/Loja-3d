@@ -10,7 +10,7 @@
    "formato": "Vídeo",
    "data": "2026-12-07",
    "coluna": "Produzindo",
-   "roteiro": "Vídeo vertical 9:16, uns 35 a 40 segundos. Onde: TikTok pessoal @todayinmelloslife (107 mil seguidores).\nPapel: TOPO DE FUNIL — apresentar a Ctrl Pê pra quem nunca ouviu falar.\nCTA: \"Tá no carrinho aqui embaixo\". É o PRIMEIRO a sair no dia.\n\nTOM: conversa com amiga, nada de campanha. Direta, frases curtas, meio autoconsciente (\"é só um porta-latinhas\"), zoeira no estilo da Pê, sem frufru.\n\n1. GANCHO (0–4s)\nCenário: bancada do setup, luz quente de fim de tarde, cores vivas no fundo, latinha gelada suando do lado.\nPlano: close no rosto; você entra no quadro já segurando o porta-latinhas perto da câmera.\nFala: \"Ok. Eu sei que é só um porta-latinhas.\" (pausa) \"Mas olha isso aqui.\"\nDetalhe: pausa seca antes do \"mas\". Cara séria.\n\n2. O PROBLEMA (4–9s)\nCenário: mesma bancada.\nPlano: close na mão com a latinha gelada pingando; depois a unha tentando abrir o lacre.\nFala: \"Você já quebrou a unha abrindo latinha. Já ficou com a mão congelando, toda molhada. Eu sei. Eu também.\"\nDetalhe: frases curtas, com ponto final. Sem pergunta.\n\n3. ABRIDOR (9–14s)\nCenário: mesma bancada.\nPlano: close de cima; você puxa o abridor que vem junto e abre a latinha.\nFala: \"Ele tem abridor.\" (abre) \"Unha intacta.\"\nDetalhe: o \"tssss\" da latinha bem alto.\n\n4. TAMPA (14–20s)\nCenário: mesma bancada.\nPlano: close fechando a tampa; depois um chacoalhadinho mostrando que não vaza.\nFala: \"Tem tampa. Nada cai dentro. Ninguém mexe na sua bebida. Nada vaza na bolsa.\"\nDetalhe: uma frase por corte, no ritmo da lista.\n\n5. A VIBE (20–28s)\nCenário: sacada, rolê ou sofá com a Lalita, luz de noite com brilho.\nPlano: médio; você gira o porta-latinhas na luz, a Lalita olha de lado.\nFala: Você: \"E tem mais estilo que o seu ex.\" Lalita: \"Bem mais.\" Você: \"Pessoa mais estilosa do rolê. Sem esforço nenhum.\"\nDetalhe: a Lalita fala seca, sem rir.\n\n6. BASTIDOR (28–32s)\nCenário: impressora imprimindo.\nPlano: close rápido da peça saindo, de preferência em timelapse.\nFala (em off): \"Feito aqui em Curitiba. Uma peça de cada vez.\"\n\n7. FECHAMENTO (32–40s)\nCenário: volta pra bancada do setup.\nPlano: você coloca o porta-latinhas na mesa e olha pra câmera.\nFala: \"Útil demais pra ser só bonito. Tá no carrinho aqui embaixo. Tem pouquinho pronto.\" (pausa) \"O resto eu imprimo só pra você.\"\nDetalhe: piscadinha ou sorriso de canto no final.",
+   "roteiro": "Formato: TikTok / Reels, vertical 9:16, uns 35 a 40 segundos.\nOnde: TikTok pessoal @todayinmelloslife (107 mil seguidores). É o PRIMEIRO a sair no dia.\nPapel: TOPO DE FUNIL — apresentar a Ctrl Pê pra quem nunca ouviu falar. CTA: \"Tá no carrinho aqui embaixo\".\nVibe: conversa com amiga, nada de campanha. Bem produzido, mas parecendo que você só pegou a câmera pra mostrar uma coisa que curtiu.\n\nTom de voz (o seu jeitinho):\n• Direta, vai no ponto sem enrolar.\n• Fala como fala com amiga: \"tipo\", \"sério\", \"olha isso\".\n• Meio autoconsciente, sabe que é \"só\" um porta-latinhas e brinca com isso.\n• Um pouco de zoeira no estilo da Pê, sem duplo sentido e sem frufru.\n• Frases curtas. Se der pra falar em cinco palavras, fala em cinco.",
    "legenda": "eu sei que é só um porta-latinhas. mas ele tem abridor. tem tampa. tem mais estilo que o seu ex. & não deixa sua mão molhada.\n\nútil demais pra ser só bonito. tá no carrinho. pouquinho pronto, o resto eu imprimo só pra você. 💋",
    "produtoNome": "porta-latinhas",
    "check": [
@@ -54,6 +54,64 @@
      "t": "Postar no TikTok pessoal",
      "ok": false
     }
+   ],
+   "cenas": [
+    {
+     "n": "1. Gancho",
+     "t": "0–4s",
+     "c": "Bancada do setup, luz quente de fim de tarde, cores vivas no fundo. Latinha gelada suando do lado",
+     "p": "Close no rosto. Você entra no quadro já segurando o porta-latinhas perto da câmera",
+     "f": "\"Ok. Eu sei que é só um porta-latinhas.\" (pausa) \"Mas olha isso aqui.\"",
+     "s": "Pausa seca antes do \"mas\". Cara séria"
+    },
+    {
+     "n": "2. O problema",
+     "t": "4–9s",
+     "c": "Mesma bancada",
+     "p": "Close na mão com a latinha gelada pingando. Depois, a unha tentando abrir o lacre",
+     "f": "\"Você já quebrou a unha abrindo latinha. Já ficou com a mão congelando, toda molhada. Eu sei. Eu também.\"",
+     "s": "Frases curtas, com ponto final. Sem pergunta"
+    },
+    {
+     "n": "3. Abridor",
+     "t": "9–14s",
+     "c": "Mesma bancada",
+     "p": "Close de cima. Você puxa o abridor que vem junto e abre a latinha",
+     "f": "\"Ele tem abridor.\" (abre) \"Unha intacta.\"",
+     "s": "O \"tssss\" da latinha bem alto"
+    },
+    {
+     "n": "4. Tampa",
+     "t": "14–20s",
+     "c": "Mesma bancada",
+     "p": "Close fechando a tampa. Depois, um chacoalhadinho mostrando que não vaza",
+     "f": "\"Tem tampa. Nada cai dentro. Ninguém mexe na sua bebida. Nada vaza na bolsa.\"",
+     "s": "Uma frase por corte, no ritmo da lista"
+    },
+    {
+     "n": "5. A vibe",
+     "t": "20–28s",
+     "c": "Sacada, rolê ou sofá com a Lalita, luz de noite com brilho",
+     "p": "Médio. Você gira o porta-latinhas na luz. A Lalita olha de lado",
+     "f": "Você: \"E tem mais estilo que o seu ex.\" Lalita: \"Bem mais.\" Você: \"Pessoa mais estilosa do rolê. Sem esforço nenhum.\"",
+     "s": "A Lalita fala seca, sem rir"
+    },
+    {
+     "n": "6. Bastidor",
+     "t": "28–32s",
+     "c": "Impressora imprimindo",
+     "p": "Close rápido da peça saindo, de preferência em timelapse",
+     "f": "Em off: \"Feito aqui em Curitiba. Uma peça de cada vez.\"",
+     "s": "—"
+    },
+    {
+     "n": "7. Fechamento",
+     "t": "32–40s",
+     "c": "Volta pra bancada do setup",
+     "p": "Você coloca o porta-latinhas na mesa e olha pra câmera",
+     "f": "\"Útil demais pra ser só bonito. Tá no carrinho aqui embaixo. Tem pouquinho pronto.\" (pausa) \"O resto eu imprimo só pra você.\"",
+     "s": "Piscadinha ou sorriso de canto no final. Produto já no carrinho antes de postar"
+    }
    ]
   },
   {
@@ -63,7 +121,7 @@
    "formato": "Reels",
    "data": "2026-12-07",
    "coluna": "Ideias",
-   "roteiro": "Mesmo vídeo do TikTok pessoal + legenda. Postar no MESMO DIA, depois do TikTok pessoal.\nPapel: MEIO DE FUNIL — prova de que a marca é real e tem estética própria; é onde a pessoa vai checar antes de comprar.\nCTA: link na bio.",
+   "roteiro": "Mesmo vídeo do TikTok pessoal + legenda. Postar no MESMO DIA, depois do TikTok pessoal.\nPapel: MEIO DE FUNIL — prova de que a marca é real e tem estética própria; é onde a pessoa vai checar antes de comprar.\nCTA: link na bio.\n\nRoteiro: o mesmo do card \"vídeo de estreia (TikTok pessoal)\" — abra lá e clique em Ver roteiro.",
    "legenda": "eu sei que é só um porta-latinhas. mas ele tem abridor. tem tampa. tem mais estilo que o seu ex. & não deixa sua mão molhada.\n\nútil demais pra ser só bonito. tá no carrinho. pouquinho pronto, o resto eu imprimo só pra você. 💋",
    "produtoNome": "porta-latinhas",
    "check": [
@@ -88,7 +146,7 @@
    "formato": "Vídeo",
    "data": "2026-12-07",
    "coluna": "Ideias",
-   "roteiro": "Mesmo vídeo do TikTok pessoal.\nPapel: MEIO DE FUNIL — vitrine: quem vai atrás da marca encontra o produto e os próximos lançamentos.\nCTA: seguir a marca.",
+   "roteiro": "Mesmo vídeo do TikTok pessoal.\nPapel: MEIO DE FUNIL — vitrine: quem vai atrás da marca encontra o produto e os próximos lançamentos.\nCTA: seguir a marca.\n\nRoteiro: o mesmo do card \"vídeo de estreia (TikTok pessoal)\" — abra lá e clique em Ver roteiro.",
    "legenda": "eu sei que é só um porta-latinhas. mas ele tem abridor. tem tampa. tem mais estilo que o seu ex. & não deixa sua mão molhada.\n\nútil demais pra ser só bonito. tá no carrinho. pouquinho pronto, o resto eu imprimo só pra você. 💋",
    "produtoNome": "porta-latinhas",
    "check": [
@@ -164,5 +222,8 @@
     }
    ]
   }
+ ],
+ "atualizar": [
+  "pl-tiktok-pessoal"
  ]
 }
