@@ -3,7 +3,7 @@ declare(strict_types=1);
 ini_set('display_errors','0');ini_set('log_errors','1');error_reporting(E_ALL);
 set_exception_handler(function(Throwable $e){error_log('[central] '.get_class($e).': '.$e->getMessage().' @'.$e->getFile().':'.$e->getLine());if(!headers_sent()){http_response_code(500);header('Content-Type: application/json; charset=utf-8');}echo '{"erro":"Erro interno. Tente de novo."}';});
 define('HASH',defined('PASSWORD_ARGON2ID')?PASSWORD_ARGON2ID:PASSWORD_DEFAULT);
-const MODULOS=['painel','estoque','produtos','pronto','pedidos','producao','qualidade','logistica','compras','financeiro','custos','relatorios','tarefas','posts','chat','equipe','config','lixeira','ajuda'];
+const MODULOS=['painel','estoque','produtos','pronto','imprimir','pedidos','producao','qualidade','logistica','compras','financeiro','custos','relatorios','tarefas','posts','chat','equipe','config','lixeira','ajuda'];
 const PAPEIS_OK=['admin','socio','producao','estoque','vendas','financeiro'];
 const NIV=['view'=>1,'interact'=>2,'admin'=>3,'owner'=>4];
 const REGRAS=[[''=>['interact','interact']],['fin'=>['admin','admin']],['fechamentos'=>['admin','admin']],['config'=>['interact','admin']],['membros'=>['interact','admin']],['audit'=>['admin','admin']],['audit/{self}'=>['interact','interact']],['acessos'=>['admin','admin']],['acessos/{self}'=>['interact','interact']],['data/users'=>['owner','owner']],['data/users/{self}'=>['interact','interact']]];

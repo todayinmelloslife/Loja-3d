@@ -40,7 +40,7 @@ materiais (estoque em g/un, custoUnit = custo médio ponderado), produtos (tipo 
 Exclusão é lógica (`excluido:true`) → Lixeira. Toda gravação passa por `save()` que audita antes/depois.
 
 ## Regras de negócio decididas com a Duda
-- Ordem do menu: Painel, Estoque e matéria-prima, Produtos, Produtos em estoque, Pedidos, Produção 3D, Qualidade, Logística, Compras, Financeiro, Custos, Relatórios, Tarefas, Posts, Chat, Equipe, Configurações, Lixeira, Como usar.
+- Ordem do menu: Painel, Estoque e matéria-prima, Produtos, Produtos em estoque, Imprimir, Pedidos, Produção 3D, Qualidade, Logística, Compras, Financeiro, Custos, Relatórios, Tarefas, Posts, Chat, Equipe, Configurações, Lixeira, Como usar.
 - **Sem**: SKU, status do produto, lote, data de compra, estoque mínimo manual, previsão de entrega, DRE, preço diferente por canal.
 - Material: tipo, material, marca, cor, quanto vem (kg ou g; 1 rolo = 1 kg), preço pago, **quem pagou** (gera uma compra "Recebida" → investimento da pessoa).
 - Filamento < 200 g = alerta automático + aviso.
@@ -48,6 +48,7 @@ Exclusão é lógica (`excluido:true`) → Lixeira. Toda gravação passa por `s
 - Uma impressora só: dados dela ficam em Custos (impPot, impValor, impVida, impManut).
 - Botão **Produzi** = baixa por receita (igual ao app de biscoitos "Custos da Fornada" dela).
 - **Produtos em estoque** (módulo `pronto`): registrar o que produziu escolhendo produto + cor numa lista dos filamentos do estoque (cor que o produto ainda não tem vira uma variação nova trocando o filamento principal), quantidade, quem investiu (`ordens.investidoPor`, só registro) e se desconta o filamento. Mostra peças prontas por produto/cor, ajuste (saída, defeito, contagem) e histórico (`ordens.peReg`).
+- **Imprimir** (módulo `imprimir`): registro manual de impressões que não viram produto (testes, brindes, reimpressões): o que foi, cores do estoque + gramas, tempo, quem investiu, desconta filamento. Salva em `ordens` com `avulsa:true` (fora de OP/Qualidade/Relatórios, mas entra no Fechamento do mês). Apagar devolve o filamento.
 - Kits aceitam produtos, materiais e "itens feitos por mim" (tipo insumo: cartinha, adesivo, embalagem).
 - **Fechamento do mês** (Financeiro → Fechamento do mês; coleção `fechamentos`, só admin/sócio/financeiro): vendas pagas do mês − reembolsos (filamento usado pelas `ordens` do mês × custo, devolvido na proporção de quem pagou o rolo nas `compras` ou pela % das donas; impressora = horas × custo/hora → `impDono`; custos fixos de `fechamentos/config.fixos` → quem paga; despesas pagas do mês → quem pagou) = lucro → `caixaPct` (10%) → `trabalhoPct` (40%) pelos pesos das atividades → resto pelas % das donas (50/50). Mês fraco: paga proporcional e o resto vira `pendente` do mês seguinte. Fechar gera lançamentos `Reembolso a sócio` e `Distribuição de lucros` (com `fech`) e congela o cálculo; desfazer manda para a Lixeira. Explicação para a equipe: PDF "Divisão do dinheiro".
 - Acerto de contas: investiu (compras/despesas pagas pela pessoa + aportes) − devolvido (Reembolso a sócio) → depois divide o lucro.
