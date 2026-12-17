@@ -40,9 +40,10 @@ materiais (estoque em g/un, custoUnit = custo médio ponderado), produtos (tipo 
 Exclusão é lógica (`excluido:true`) → Lixeira. Toda gravação passa por `save()` que audita antes/depois.
 
 ## Regras de negócio decididas com a Duda
-- Ordem do menu: Painel, Estoque e matéria-prima, Produtos, Produtos em estoque, Imprimir, Divisão do lucro, Pedidos, Produção 3D, Qualidade, Logística, Compras, Financeiro, Custos, Relatórios, Tarefas, Posts, Chat, Equipe, Configurações, Lixeira, Como usar.
-- **Menu simples** (pedido da Duda): por padrão só aparecem Painel, Estoque, Produtos, Produtos em estoque, Imprimir, Divisão do lucro, Equipe, Configurações, Lixeira, Como usar (`SIMPLES`). As outras abas continuam no código e nos dados; a dona liga/desliga em Configurações → Abas do menu (`config/geral.abas`). `vis(k)` = permissão (`can`) + aba ligada; menu, rota, alertas e painel usam `vis`.
+- Ordem do menu: Painel, Estoque e matéria-prima, Produtos, Produtos em estoque, Imprimir, Divisão do lucro, Caixa, Pedidos, Produção 3D, Qualidade, Logística, Compras, Financeiro, Custos, Relatórios, Tarefas, Posts, Chat, Equipe, Configurações, Lixeira, Como usar.
+- **Menu simples** (pedido da Duda): por padrão só aparecem Painel, Estoque, Produtos, Produtos em estoque, Imprimir, Divisão do lucro, Caixa, Equipe, Configurações, Lixeira, Como usar (`SIMPLES`). As outras abas continuam no código e nos dados; a dona liga/desliga em Configurações → Abas do menu (`config/geral.abas`). `vis(k)` = permissão (`can`) + aba ligada; menu, rota, alertas e painel usam `vis`.
 - **Divisão do lucro** (módulo `lucro`, nível admin): `+ Registrar venda` (fin receita `venda:true`, `pid`, `q`, `baixa` → tira das prontas), `+ Registrar gasto` (fin despesa paga com `pagoPor`), lista do mês e o `fmView()` do fechamento embaixo. Apagar venda devolve as peças.
+- **Caixa** (módulo `caixa`, nível admin): saldo = `caixa()` (saldo inicial `fin/saldo` + tudo pago que não é do bolso de sócio), entradas/saídas do mês, `+ Entrou dinheiro` (Aporte se veio de sócio) e `+ Saiu dinheiro` (Retirada de sócios se foi para sócio). `config/geral.abasV` marca que a dona já escolheu abas depois do Caixa existir.
 - **Sem**: SKU, status do produto, lote, data de compra, estoque mínimo manual, previsão de entrega, DRE, preço diferente por canal.
 - Material: tipo, material, marca, cor, quanto vem (kg ou g; 1 rolo = 1 kg), preço pago, **quem pagou** (gera uma compra "Recebida" → investimento da pessoa).
 - Filamento < 200 g = alerta automático + aviso.
